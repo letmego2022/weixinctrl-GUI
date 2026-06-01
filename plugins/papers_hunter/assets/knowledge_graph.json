@@ -1,0 +1,76 @@
+{
+  "version": 1,
+  "initialized_at": "2026-05-19T17:36:42.258154",
+  "papers": {
+    "10.1038/d41586-023-00353-1": {
+      "paper_id": "10.1038/d41586-023-00353-1",
+      "title": "Babies collect their own viruses rather than relying on Mum’s",
+      "venue": "Nature",
+      "year": 2023,
+      "added_at": "2026-05-19T17:37:18.885625",
+      "last_analyzed_at": "2026-05-19T17:37:18.885625",
+      "analysis": {
+        "fraud_signals": [
+          {
+            "type": "citation_issue",
+            "severity": "high",
+            "description": "作者信息标注为'Unknown'极度异常。正规Nature期刊论文必有明确作者列表，匿名发表极为罕见，此信息缺失可能表明：伪造论文、钓鱼式投稿、或该论文根本不存在于Nature数据库中。",
+            "evidence": "\"作者：Unknown\" - 所有正规同行评审出版物均有可验证的作者身份"
+          },
+          {
+            "type": "logic_contradiction",
+            "severity": "medium",
+            "description": "标题表述过于绝对化。'rather than relying on Mum's'暗示二元对立，而微生物组研究通常发现母婴传递与自主获得的病毒共存。标题可能过度简化复杂生物学发现。",
+            "evidence": "标题使用绝对化表述'rather than relying on Mum's'，暗示非此即彼的结论"
+          },
+          {
+            "type": "overstated",
+            "severity": "medium",
+            "description": "标题使用通俗化语言，'Babies collect their own viruses'类似新闻报道风格，偏离Nature等顶级期刊的学术严谨措辞规范。Nature论文标题通常更具体且技术性更强。",
+            "evidence": "标题采用大众媒体风格，非传统学术论文命名规范"
+          },
+          {
+            "type": "citation_issue",
+            "severity": "high",
+            "description": "无法验证该论文是否真实发表于Nature 2023。需通过Nature官网、PubMed或DOI进行核实。若无法找到原始记录，则高度怀疑为虚构或冒名顶替的论文。",
+            "evidence": "用户提供信息不完整，无DOI、卷期页码、作者列表等可检索标识"
+          }
+        ],
+        "overall_assessment": "high_risk",
+        "summary": "该论文存在多项高风险信号：(1)作者标注为'Unknown'严重违反学术发表规范；(2)标题过于绝对化且语言风格不符Nature期刊标准；(3)无摘要提供，无法核实研究方法与结论；(4)信息不完整导致无法通过正规数据库验证其真实性。建议通过DOI、PubMed或Nature官网进行核实。若该论文确实发表于Nature，则作者信息缺失需进一步调查；若无此记录，则极可能为伪造论文或钓鱼测试。",
+        "recommendation": "需要深入调查"
+      },
+      "fraud_signals": [
+        {
+          "type": "citation_issue",
+          "severity": "high",
+          "description": "作者信息标注为'Unknown'极度异常。正规Nature期刊论文必有明确作者列表，匿名发表极为罕见，此信息缺失可能表明：伪造论文、钓鱼式投稿、或该论文根本不存在于Nature数据库中。",
+          "evidence": "\"作者：Unknown\" - 所有正规同行评审出版物均有可验证的作者身份"
+        },
+        {
+          "type": "logic_contradiction",
+          "severity": "medium",
+          "description": "标题表述过于绝对化。'rather than relying on Mum's'暗示二元对立，而微生物组研究通常发现母婴传递与自主获得的病毒共存。标题可能过度简化复杂生物学发现。",
+          "evidence": "标题使用绝对化表述'rather than relying on Mum's'，暗示非此即彼的结论"
+        },
+        {
+          "type": "overstated",
+          "severity": "medium",
+          "description": "标题使用通俗化语言，'Babies collect their own viruses'类似新闻报道风格，偏离Nature等顶级期刊的学术严谨措辞规范。Nature论文标题通常更具体且技术性更强。",
+          "evidence": "标题采用大众媒体风格，非传统学术论文命名规范"
+        },
+        {
+          "type": "citation_issue",
+          "severity": "high",
+          "description": "无法验证该论文是否真实发表于Nature 2023。需通过Nature官网、PubMed或DOI进行核实。若无法找到原始记录，则高度怀疑为虚构或冒名顶替的论文。",
+          "evidence": "用户提供信息不完整，无DOI、卷期页码、作者列表等可检索标识"
+        }
+      ],
+      "assessment": "high_risk"
+    }
+  },
+  "tags": {},
+  "fraud_papers": [
+    "10.1038/d41586-023-00353-1"
+  ]
+}

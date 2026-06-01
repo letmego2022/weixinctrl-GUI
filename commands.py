@@ -531,36 +531,56 @@ def cmd_natural(args):
 
 # ── 帮助命令 ──────────────────────────────────────────────────────────────────
 def cmd_help(args):
-    return (
-        "## 🤖 微信智能助手\n\n"
-        "### 自然语言（直接说，AI 自动识别）\n\n"
-        "| 功能 | 示例 |\n"
-        "|------|------|\n"
-        "| 🌤 天气 | 「今天热不热」「明天会下雨吗」|\n"
-        "| 📈 股市 | 「纳斯达克现在怎么样」|\n"
-        "| 💱 汇率 | 「美元汇率多少」|\n"
-        "| 🎵 音乐 | 「帮我写一首夏天的歌」|\n"
-        "| 🔍 搜索 | 「搜一下AI最新动态」|\n"
-        "| 💬 对话 | 任意闲聊 |\n\n"
-        "### 命令\n\n"
-        "| 命令 | 说明 |\n"
-        "|------|------|\n"
-        "| /cmd <需求> | Claude Code 执行 |\n"
-        "| /cc <需求> | 知识库操作 |\n"
-        "| /phone <号码> | 号码反查 |\n"
-        "| /search <关键词> | 联网搜索 |\n"
-        "| /music <需求> | 音乐创作 |\n\n"
-        "### 系统命令\n\n"
-        "| /sysinfo | /cpu /mem /disk | /ps | /kill |\n"
-        "| /ipconfig | /ping | /netstat | /find | /screenshot |\n\n"
-        "### 自动任务\n\n"
-        "| 任务 | 时间 |\n"
-        "|------|------|\n"
-        "| 📋 每日总结 | 每天 20:00 |\n"
-        "| 🌧 降雨预警 | 每 3h |\n"
-        "| 💱 汇率播报 | 每天 8:00 |\n"
-        "| 📈 收盘播报 | 各市场收盘 |\n"
-    )
+    # 动态读取所有插件描述
+    try:
+        from v2.plugins import PluginManager
+        pm = PluginManager()
+        # 通过 bridge 获取运行时实例
+        from v2.bridge import bridge
+        poller = bridge.get_poller()
+        if poller and hasattr(poller, 'plugin_manager'):
+            plugin_desc = poller.plugin_manager.get_all_descriptions()
+        else:
+            plugin_desc = ""
+    except Exception:
+        plugin_desc = ""
+
+    lines = [
+        "## 🤖 微信智能助手\n",
+        "### 主动触发型插件（自然语言，直接说）\n",
+    ]
+
+    # 解析插件描述，分两类展示
+    passive = []
+    active = []
+    auto = []
+    for line in plugin_desc.split("\n"):
+        if not line.strip() or line.startswith("无插件"):
+            continue
+        if "【被动型】" in line:
+            passive.append(line.replace("【被动型】", "").strip())
+        elif "【命令型】" in line:
+            active.append(line.replace("【命令型】", "").strip())
+        elif "【自动型】" in line:
+            auto.append(line.replace("【自动型】", "").strip())
+
+    for desc in passive:
+        lines.append(f"| 🌤 {desc}")
+
+    lines.append("\n### 命令型插件（需带 / 前缀）\n")
+    for desc in active:
+        lines.append(f"| 🔧 {desc}")
+
+    if auto:
+        lines.append("\n### 自动型插件（无需触发）\n")
+        for desc in auto:
+            lines.append(f"| ⏰ {desc}")
+
+    lines.append("\n### 系统命令\n")
+    lines.append("| /sysinfo | /cpu /mem /disk | /ps | /kill |")
+    lines.append("| /ipconfig | /ping | /netstat | /find | /screenshot |")
+
+    return "\n".join(lines)
 
 
 # ── 命令注册表 ────────────────────────────────────────────────────────────────

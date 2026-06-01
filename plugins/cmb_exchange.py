@@ -14,8 +14,11 @@ class CMBExchangePlugin(PluginBase):
     """招商银行美元汇率监控插件"""
 
     name = "cmb_exchange"
-    interval = 300  # 5分钟检查一次
+    tool_name = "exchange"
+    interval = 300
     enabled = True
+    description = "【被动型】自然语言触发，直接问「美元汇率多少」「人民币换美元」即可，每天8点自动推送"
+    keywords = "汇率,美元,换汇,人民币,外汇,购汇,结汇,外汇牌价"
     MAX_RETRIES = 3
 
     API_URL = "https://m.cmbchina.com/api/rate/fx-rate"

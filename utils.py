@@ -39,3 +39,8 @@ def minimax_base():
 def minimax_url():
     """MiniMax Anthropic 兼容接口完整 URL"""
     return minimax_base() + "/anthropic/v1/messages"
+
+
+def minimax_model():
+    """MiniMax 文本模型 ID（从 .env 读取 MODEL_ID）"""
+    return env("MODEL_ID", "MiniMax-M3")

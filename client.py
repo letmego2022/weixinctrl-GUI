@@ -811,7 +811,7 @@ chat — 其他（闲聊、知识问答等）
             url,
             headers=headers,
             json={
-                "model": "MiniMax-M2.7",
+                "model": minimax_model(),
                 "max_tokens": 2000,
                 "messages": [{"role": "user", "content": prompt}],
             },
@@ -841,6 +841,21 @@ def unified_chat(user_message, max_tokens=500):
     api_key = minimax_key()
     url = minimax_url()
 
+    # 动态读取所有插件描述
+    try:
+        from v2.plugins import PluginManager
+        plugin_manager = PluginManager()
+        plugin_manager.register.__self__  # 确保能访问
+        # 已有实例，通过 bridge 获取 poller 中的 plugin_manager
+        from v2.bridge import bridge
+        poller = bridge.get_poller()
+        if poller and hasattr(poller, 'plugin_manager'):
+            plugin_desc = poller.plugin_manager.get_all_descriptions()
+        else:
+            plugin_desc = ""
+    except Exception:
+        plugin_desc = ""
+
     system_prompt = (
         "你是用户的私人助手，说话简洁、口语化，像朋友聊天。\n"
         "用户使用 iPhone。\n"
@@ -849,20 +864,18 @@ def unified_chat(user_message, max_tokens=500):
         "回答尽量简短，不超过200字。\n"
         "禁止啰嗦，禁止废话。\n"
         "\n"
-        "你可以调用以下工具：\n"
-        "- weather: 查询实时天气、气温、降雨\n"
-        "- market: 查询股市指数、行情\n"
-        "- exchange: 查询美元汇率\n"
-        "- music: 生成AI音乐或歌词\n"
-        "- search: 搜索最新新闻和信息\n"
-        "- url: 抓取网页链接内容（用户发了链接，或让你看某个链接里的内容时调用）\n"
+        "【插件工具】（根据描述判断使用哪个）：\n"
+        + (plugin_desc if plugin_desc else "（无可用插件）") + "\n"
         "\n"
         "工具调用规则（非常重要）：\n"
-        '1. 用户询问你能做什么（如「你可以创作歌曲吗」「你能查天气吗」「有什么功能」）→ 直接回答，不调用工具\n'
-        '2. 用户明确要求执行操作（如「帮我写首歌」「查天气」「今天大盘怎么样」「美元汇率多少」）→ 在回复最开头加 [TOOL:工具名]\n'
-        "3. 普通聊天、闲聊、知识问答 → 直接回复，不调用工具\n"
-        "4. 不确定是否需要工具 → 不调用，直接回复\n"
-        "5. [TOOL:xxx] 放在回复中任意位置即可，建议放在开头"
+        '1. 用户询问你能做什么（如「你可以创作歌曲吗」「你能查天气吗」「有什么功能」「帮助」）→ 根据上方插件描述回答，不调用工具\n'
+        '2. 用户明确要求执行操作（如「帮我写首歌」「查天气」「今天大盘怎么样」「美元汇率多少」「GPU温度」「都有什么进程」「外联情况」「安全监控」）→ 在回复最开头加 [TOOL:工具名]\n'
+        "3. 当用户基于上下文提要求时（如「根据这个创作」「照刚才的查」），AI 应在 [TOOL:xxx] 后的正文中先复述上下文再执行。\n"
+        '   例如：用户刚查了天气，上海晴25度，现在说「创作一首」→ 回复应为「[TOOL:music] 好的，根据上海晴天25度的天气，创作一首阳光活力的歌曲...」\n'
+        "4. 普通聊天、闲聊、知识问答 → 直接回复，不调用工具\n"
+        "5. 不确定是否需要工具 → 不调用，直接回复\n"
+        "6. [TOOL:xxx] 放在回复中任意位置即可，建议放在开头\n"
+        "7. 工具名必须是上方【插件工具】中列出的名称（如 weather, market, exchange, gpu, watchdog 等）"
     )
 
     try:
@@ -870,7 +883,7 @@ def unified_chat(user_message, max_tokens=500):
         messages = history + [{"role": "user", "content": user_message}]
 
         payload = {
-            "model": "MiniMax-M2.7",
+            "model": minimax_model(),
             "max_tokens": max_tokens,
             "thinking": {"type": "disabled"},
             "system": system_prompt,
@@ -908,11 +921,11 @@ def unified_chat(user_message, max_tokens=500):
 
 
 # ── Layer 4: MiniMax AI ────────────────────────────────────────────────────────
-from v2.utils import minimax_key, minimax_url
+from v2.utils import minimax_key, minimax_url, minimax_model
 
 
 def ai_chat(user_message, max_tokens=500, system_prompt=None):
-    """使用 MiniMax M2.7 AI 对话，带历史上下文"""
+    """使用 MiniMax AI 对话，带历史上下文"""
     api_key = minimax_key()
     url = minimax_url()
 
@@ -931,7 +944,7 @@ def ai_chat(user_message, max_tokens=500, system_prompt=None):
         messages = history + [{"role": "user", "content": user_message}]
 
         payload = {
-            "model": "MiniMax-M2.7",
+            "model": minimax_model(),
             "max_tokens": max_tokens,
             "thinking": {"type": "disabled"},
             "system": system_prompt,
@@ -1079,7 +1092,7 @@ def _get_latest_file(directory):
 
 
 def _llm_generate_plan(user_prompt):
-    """用 MiniMax M2.7 生成 plan.md"""
+    """用 MiniMax AI 生成 plan.md"""
     system = """\
 你是一个计划生成器。根据用户需求生成 plan.md。
 
@@ -1128,7 +1141,7 @@ plan.md 格式：
             url,
             headers=headers,
             json={
-                "model": "MiniMax-M2.7",
+                "model": minimax_model(),
                 "max_tokens": 1000,
                 "thinking": {"type": "disabled"},
                 "system": system,

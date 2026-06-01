@@ -20,6 +20,12 @@ class PluginBase(ABC):
     interval: int = 0
     # 是否启用
     enabled: bool = True
+    # 插件描述（用于 AI 理解插件功能）
+    description: str = ""
+    # 关键词（用于 AI 快速匹配，逗号分隔）
+    keywords: str = ""
+    # AI 调用时的工具名（默认等于 name，可覆盖）
+    tool_name: str = ""
 
     def __init__(self):
         self._last_run = 0
@@ -233,6 +239,51 @@ class PluginManager:
                 "interval": p.interval,
                 "enabled": p.enabled,
                 "last_run": p._last_run,
+                "description": p.description,
+                "keywords": p.keywords,
             }
             for p in self._plugins
         ]
+
+    def get_all_descriptions(self) -> str:
+        """获取所有插件的描述，用于 AI 帮助理解"""
+        lines = []
+        for p in self._plugins:
+            if p.enabled:
+                tool = p.tool_name if p.tool_name else p.name
+                desc = p.description or f"{p.name} 插件"
+                keywords = f"（关键词: {p.keywords}）" if p.keywords else ""
+                lines.append(f"- {tool}: {desc} {keywords}")
+        return "\n".join(lines) if lines else "无插件"
+
+    def get_plugin_by_name(self, name: str) -> Optional[PluginBase]:
+        """根据名称获取插件"""
+        for p in self._plugins:
+            if p.name == name:
+                return p
+        return None
+
+    def build_plugin_map(self) -> dict:
+        """动态构建 plugin_map：keyword → plugin_name
+        根据每个插件的 keywords 构建映射，用于 AI 意图路由
+        """
+        plugin_map = {}
+        for p in self._plugins:
+            if not p.enabled or not p.keywords:
+                continue
+            for kw in p.keywords.split(","):
+                kw = kw.strip().lower()
+                if kw:
+                    plugin_map[kw] = p.name
+        return plugin_map
+
+    def get_plugin_by_keyword(self, keyword: str) -> Optional[PluginBase]:
+        """根据关键词查找插件"""
+        keyword = keyword.lower().strip()
+        for p in self._plugins:
+            if not p.enabled or not p.keywords:
+                continue
+            kws = [k.strip().lower() for k in p.keywords.split(",")]
+            if keyword in kws:
+                return p
+        return None

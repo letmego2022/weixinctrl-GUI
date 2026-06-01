@@ -12,8 +12,11 @@ class DailySummaryPlugin(PluginBase):
     """每日总结插件"""
 
     name = "daily_summary"
-    interval = 300  # 5分钟检查一次
+    tool_name = "daily_summary"
+    interval = 300
     enabled = True
+    description = "【自动型】每天20点自动总结当日聊天记录，无需用户触发"
+    keywords = "总结,日报,今日聊天,每日总结"
     MAX_RETRIES = 3
 
     def __init__(self):

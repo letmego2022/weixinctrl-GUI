@@ -28,7 +28,7 @@ def _get_api_key():
 
 def _ai(prompt: str) -> Optional[str]:
     """调用 MiniMax 文本 API"""
-    from v2.utils import minimax_key, minimax_url
+    from v2.utils import minimax_key, minimax_url, minimax_model
     api_key = minimax_key()
     if not api_key:
         return None
@@ -37,7 +37,7 @@ def _ai(prompt: str) -> Optional[str]:
         minimax_url(),
         headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
         json={
-            "model": "MiniMax-M2.7",
+            "model": minimax_model(),
             "max_tokens": 2000,
             "thinking": {"type": "disabled"},
             "messages": [{"role": "user", "content": prompt}],
@@ -148,8 +148,10 @@ class MiniMaxMusicPlugin(PluginBase):
     """MiniMax 音乐插件"""
 
     name = "minimax_music"
+    tool_name = "music"
     interval = 0
     enabled = True
+    description = "【命令型】发送「/music 需求」生成AI歌曲或歌词，例如「/music 写一首夏天的歌」"
 
     def on_start(self, account, user_id: str) -> Optional[str]:
         return None

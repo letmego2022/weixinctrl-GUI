@@ -1,0 +1,6 @@
+{
+  "target_journals": ["Nature", "Science", "Cell", "The Lancet", "NEJM"],
+  "max_papers_per_round": 10,
+  "unpaywall_email": "your_real_email@example.com",
+  "github_repo": "paperchecker/paperchecer"
+}

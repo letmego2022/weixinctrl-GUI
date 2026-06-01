@@ -12,6 +12,8 @@ import customtkinter as ctk
 from customtkinter import CTkFrame, CTkLabel, CTkButton, CTkEntry
 
 from v2.gui.message_panel import MessagePanel
+
+from v2.gui.message_panel import MessagePanel
 from v2.gui.plugin_panel import PluginPanel
 from v2.gui.log_panel import LogPanel
 from v2.bridge import bridge
@@ -139,17 +141,17 @@ class MainWindow(ctk.CTkFrame):
         self._plugin_panel.pack_forget()
 
     def _build_bottom_area(self):
-        bottom = CTkFrame(self, fg_color="transparent")
+        bottom = ctk.CTkFrame(self, fg_color="transparent")
         bottom.pack(fill="x", padx=6, pady=(2, 6))
 
         # 输入栏
-        input_frame = CTkFrame(bottom, height=44, corner_radius=4,
-                               fg_color=C["surface"],
-                               border_width=1, border_color=C["border"])
+        input_frame = ctk.CTkFrame(bottom, height=44, corner_radius=4,
+                                   fg_color=C["surface"],
+                                   border_width=1, border_color=C["border"])
         input_frame.pack(fill="x", pady=(0, 2))
         input_frame.pack_propagate(False)
 
-        self._input_entry = CTkEntry(
+        self._input_entry = ctk.CTkEntry(
             input_frame, placeholder_text="输入消息，Enter 发送…",
             font=FONT, corner_radius=0,
             fg_color="transparent", border_width=0,
@@ -158,7 +160,7 @@ class MainWindow(ctk.CTkFrame):
         self._input_entry.pack(side="left", fill="x", expand=True, padx=(10, 4), pady=6)
         self._input_entry.bind("<Return>", lambda e: self._send_message())
 
-        self._send_btn = CTkButton(
+        self._send_btn = ctk.CTkButton(
             input_frame, text="↵", width=40, height=30,
             command=self._send_message, corner_radius=3, font=("Consolas", 14),
             fg_color=C["cyan"], hover_color="#00c8e0", text_color=C["bg"]
@@ -308,7 +310,7 @@ class MainWindow(ctk.CTkFrame):
             result = send_message(account, user_id, text, "")
             ret = result.get("ret")
             self.after(0, lambda: self._send_btn.configure(state="normal"))
-            if ret == 0 or ret is None:
+            if ret == 0 or ret is None or ret == -2:
                 bridge.emit_message_sent(text)
             else:
                 self.after(0, lambda: self._log_panel.append(

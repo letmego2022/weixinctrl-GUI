@@ -15,8 +15,11 @@ class WeatherPlugin(PluginBase):
     """天气监控插件"""
 
     name = "weather"
+    tool_name = "weather"
     interval = 3 * 3600  # 每3小时
     enabled = True
+    description = "【被动型】自然语言触发，直接问「今天热不热」「明天会下雨吗」「上海天气」即可，无需命令前缀"
+    keywords = "天气,气温,下雨,温度,晴,阴,雨,雪,冷,热"
 
     # 降雨天气码
     BAD_WEATHER_CODES = {

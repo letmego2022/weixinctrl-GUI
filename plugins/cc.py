@@ -13,8 +13,10 @@ class CcPlugin(PluginBase):
     """拦截 /cc 消息，异步操作 Obsidian 知识库"""
 
     name = "cc"
+    tool_name = "cc"
     interval = 0
     enabled = True
+    description = "【命令型】发送「/cc <需求>」操作 Obsidian 知识库，例如「/cc 查今天笔记」"
 
     def on_start(self, account, user_id: str) -> Optional[str]:
         return None

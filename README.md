@@ -49,14 +49,17 @@
 | `cmb_exchange` | 招行美元牌价 | 自然语言 / 每天 8:00 |
 | `minimax_music` | AI 音乐创作 | 自然语言 或 `/music` |
 | `web_search` | 联网搜索 + AI 总结 | 自然语言 或 `/search` |
+| `fetch_url` | 抓取链接页面 → Markdown | 消息含 URL 时自动 |
 | `phone` | MongoDB 号码反查 | `/phone 138...` |
-| `cmd` | Claude Code CLI | `/cmd <需求>` |
 | `cc` | Claude Code + Obsidian | `/cc <需求>` |
 | `daily_summary` | AI 每日总结 | 每天 20:00 |
+| `frpc` | FRP 隧道状态查询 | `/frpc` |
+| `watchdog` | 外联IP / 进程安全监控 | 每天 0 点 + `/watchdog` |
+| `gpu` | GPU 温度查询 | `/gpu` |
 
 ### AI 引擎
 
-全部 AI 调用使用 **MiniMax M2.7**，无需本地 GPU——unified_chat（对话 + 意图分发合一）、每日总结、音乐歌词、搜索结果总结。`.env` 配置 API Key 即可。
+全部 AI 调用使用 **MiniMax M3**（`.env` 中的 `MODEL_ID` 控制，无需本地 GPU）：unified_chat（对话 + 意图分发合一）、每日总结、音乐歌词、搜索结果总结、关键词提取、论文分析。`.env` 配置 `ANTHROPIC_API_KEY` 即可。
 
 在聊天框输入 `/help` 查看所有命令：
 
@@ -70,11 +73,22 @@
 
 ## 快速开始
 
+在 `v2/` 根目录下直接用 `uv` 启动，无需手动激活虚拟环境：
+
 ```bash
 cp .env.example .env               # 编辑 .env 填入 MiniMax API Key
-pip install -r requirements.txt    # Python 依赖
-python main.py                     # 启动 GUI
+uv venv                            # 首次：创建 .venv
+uv pip install -r requirements.txt # 安装依赖
+uv run main.py                     # 启动 GUI（uv 自动激活 venv）
 ```
+
+后续再次启动只需一行：
+
+```bash
+uv run main.py
+```
+
+> `uv` 会自动接管 `.venv/`，无需再 `pip install` / `python main.py`。
 
 启动后操作：
 
@@ -85,7 +99,7 @@ python main.py                     # 启动 GUI
 
 | 软件 | 用途 | 必须 |
 |------|------|:---:|
-| Python 3.10+ | 运行环境 | ✓ |
+| [uv](https://docs.astral.sh/uv/) | 运行环境 + 依赖管理（自动下载 Python 3.10+） | ✓ |
 | Node.js | 媒体加密 | ✓ |
 | MiniMax API | AI 对话 / 音乐 / 搜索（`.env` 配置） | ✓ |
 | MongoDB | phone 插件反查 | 可选 |
@@ -107,7 +121,7 @@ python main.py                     # 启动 GUI
 │                                                   │
 │   get_updates ──► / 命令? ──► PluginManager         │
 │                      │ 否                            │
-│                      ├─► unified_chat(M2.7)           │
+│                      ├─► unified_chat(M3)             │
 │                      │   ├ [TOOL:xxx] → 插件          │
 │                      │   └ 无标记 → 直接回复          │
 │                      ├ 定时推送                      │
@@ -140,11 +154,15 @@ v2/
 │   ├── market.py            # 全球股市
 │   ├── cmb_exchange.py      # 招行汇率
 │   ├── phone.py             # 号码反查
-│   ├── cmd.py               # Claude Code CLI
 │   ├── cc.py                # Claude Code 知识库
 │   ├── daily_summary.py     # 每日总结
 │   ├── minimax_music.py     # MiniMax 音乐生成
-│   └── web_search.py         # MiniMax 联网搜索
+│   ├── web_search.py        # MiniMax 联网搜索
+│   ├── fetch_url.py         # 链接页面抓取
+│   ├── frpc.py              # FRP 隧道
+│   ├── watchdog.py          # 安全监控
+│   ├── gpu.py               # GPU 温度
+│   └── papers_hunter/       # 论文猎手（独立子系统）
 └── worker/
     └── poller.py            # 消息轮询线程
 ```
