@@ -97,8 +97,11 @@ class PhonePlugin(PluginBase):
     """手机号查询插件"""
 
     name = "phone"
-    interval = 0  # 仅在收到消息时触发
+    tool_name = "phone"
+    interval = 0
     enabled = True
+    description = "【命令型】发送「/phone 手机号」查询归属地，例如「/phone 13812345678」"
+    keywords = "手机号,号码查询,归属地"
 
     def on_start(self, account, user_id: str) -> Optional[str]:
         return None
@@ -108,7 +111,7 @@ class PhonePlugin(PluginBase):
 
     def on_message(self, msg, account, from_user: str) -> Optional[str]:
         """收到 /phone 命令时查询手机号"""
-        from client import extract_text
+        from v2.client import extract_text
         text = extract_text(msg)
         if not text:
             return None
@@ -121,6 +124,31 @@ class PhonePlugin(PluginBase):
         if not phone or len(phone) < 7:
             return "用法: `/phone 手机号`\n示例: `/phone 13800138000`"
 
+        result = _search_phone(phone)
+        if result:
+            return result
+        self.log_info(f"未找到号码 {phone} 的记录")
+        return f"❌ 未找到与 `{phone}` 相关的任何记录"
+
+    def on_query(self, text: str, account=None, from_user=None, context_token=None) -> Optional[str]:
+        """AI 意图路由调用：手机号查询"""
+        if not text:
+            return None
+
+        # 从自然语言中提取手机号（11位数字）
+        import re
+        phone_match = re.search(r'1[3-9]\d{9}', text)
+        if not phone_match:
+            # 尝试匹配 /phone 格式
+            if "/phone" in text.lower():
+                parts = text.replace("/phone", "", 1).strip()
+                if parts:
+                    phone_match = re.search(r'1[3-9]\d{9}', parts)
+
+        if not phone_match:
+            return None
+
+        phone = phone_match.group(0)
         result = _search_phone(phone)
         if result:
             return result

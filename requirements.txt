@@ -5,5 +5,4 @@ Pillow>=10.0.0
 pycryptodome>=3.19.0
 mistune>=3.0.0
 html2text>=2024.0
-curl_cffi>=0.7.0
 akshare>=1.12.0

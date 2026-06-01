@@ -78,46 +78,11 @@ def _html_to_md(html: str) -> str:
     return "\n\n".join(l for l in lines if l)
 
 
-def _http_get_curl_cffi(url: str, proxy: str, timeout: int) -> str:
-    """用 curl_cffi 模拟 Chrome/Safari TLS 指纹抓取，逐个尝试"""
-
-    # 按成功率排序的 impersonate 目标，chrome124 过大部分 Cloudflare
-    impersonate_targets = ["chrome124", "safari17_0", "chrome120", "edge101", "firefox116"]
-
-    from curl_cffi import requests as curl_requests
-
-    proxies = {"http": proxy, "https": proxy} if proxy else None
-    last_error = None
-
-    for target in impersonate_targets:
-        try:
-            resp = curl_requests.get(
-                url, headers=BROWSER_HEADERS, proxies=proxies,
-                timeout=timeout, allow_redirects=True, max_redirects=5,
-                impersonate=target,
-            )
-            resp.raise_for_status()
-            _set_encoding(resp)
-            return resp.text
-        except Exception as e:
-            last_error = e
-            if "not supported" in str(e).lower():
-                continue
-            if getattr(e, "response", None) is not None:
-                code = e.response.status_code if hasattr(e.response, "status_code") else 0
-                if code == 403:
-                    continue  # 403 = 被拦截，换下一个目标
-            raise  # 其他异常（超时等）直接抛出
-
-    raise last_error
-
-
 def _set_encoding(resp):
-    """设置 response 编码，兼容 curl_cffi 和 requests"""
+    """设置 response 编码"""
     try:
         resp.encoding = resp.apparent_encoding or "utf-8"
     except AttributeError:
-        # curl_cffi 没有 apparent_encoding，根据 Content-Type 推断
         ct = resp.headers.get("Content-Type", "")
         if "charset=" in ct:
             resp.encoding = ct.split("charset=")[-1].split(";")[0].strip()
@@ -126,7 +91,7 @@ def _set_encoding(resp):
 
 
 def _http_get_requests(url: str, proxy: str, timeout: int) -> str:
-    """requests 降级方案"""
+    """requests 抓取"""
     import requests
 
     proxies = {"http": proxy, "https": proxy} if proxy else None
@@ -140,30 +105,13 @@ def _http_get_requests(url: str, proxy: str, timeout: int) -> str:
 
 
 def fetch_url_content(url: str, timeout: int = 20) -> Optional[str]:
-    """抓取网页并转为 Markdown。
-    Tier 1: curl_cffi 模拟 Chrome TLS 指纹（过反爬）
-    Tier 2: requests 降级
-    """
+    """抓取网页并转为 Markdown。"""
     proxy = _get_proxy()
 
-    html = None
-    errors = []
-
-    # Tier 1: curl_cffi
     try:
-        html = _http_get_curl_cffi(url, proxy, timeout)
+        html = _http_get_requests(url, proxy, timeout)
     except Exception as e:
-        errors.append(f"curl_cffi: {e}")
-
-    # Tier 2: requests 降级
-    if html is None:
-        try:
-            html = _http_get_requests(url, proxy, timeout)
-        except Exception as e:
-            errors.append(f"requests: {e}")
-
-    if html is None:
-        return f"❌ 抓取失败（{'；'.join(errors)}）"
+        return f"❌ 抓取失败: {_format_error(e)}"
 
     if len(html) > 500_000:
         return "页面过大（超过 500KB），无法抓取"
@@ -188,8 +136,10 @@ class FetchUrlPlugin(PluginBase):
     """网页抓取插件"""
 
     name = "fetch_url"
+    tool_name = "url"
     interval = 0
     enabled = True
+    description = "【被动型】用户发送链接后自动抓取页面内容提取关键信息，无需命令"
 
     def on_start(self, account, user_id: str) -> Optional[str]:
         return None

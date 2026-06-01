@@ -160,8 +160,11 @@ class MarketPlugin(PluginBase):
     """全球股市监控插件"""
 
     name = "market"
-    interval = 300  # 每5分钟检查一次
+    tool_name = "market"
+    interval = 300
     enabled = True
+    description = "【被动型】自然语言触发，直接问「纳斯达克现在怎么样」「大盘跌了多少」「上证指数」即可"
+    keywords = "股市,大盘,指数,纳斯达克,上证,深证,港股,美股,涨跌"
 
     def __init__(self):
         super().__init__()

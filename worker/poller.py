@@ -37,12 +37,14 @@ from v2.plugins.weather import WeatherPlugin
 from v2.plugins.cmb_exchange import CMBExchangePlugin
 from v2.plugins.market import MarketPlugin
 from v2.plugins.phone import PhonePlugin
-from v2.plugins.cmd import CmdPlugin
 from v2.plugins.cc import CcPlugin
 from v2.plugins.daily_summary import DailySummaryPlugin
 from v2.plugins.minimax_music import MiniMaxMusicPlugin
 from v2.plugins.web_search import WebSearchPlugin
 from v2.plugins.fetch_url import FetchUrlPlugin
+from v2.plugins.frpc import FRPCPlugin
+from v2.plugins.watchdog import WatchdogPlugin
+from v2.plugins.gpu import GPUPlugin
 
 logger = logging.getLogger("weixin.poller")
 
@@ -59,26 +61,29 @@ class PollerThread(threading.Thread):
         self._account = None
         self._cursor = ""
         self._user_id = ""
+        self._last_user_id = ""  # 最近一次发消息来的用户 ID，定时任务发送目标
 
         # 初始化插件管理器
         self.plugin_manager = PluginManager()
         # 标记初始插件文件（防止热加载重复注册）
         self.plugin_manager._loaded_files.update([
             "weather.py", "cmb_exchange.py", "market.py", "phone.py",
-            "cmd.py", "cc.py", "daily_summary.py", "minimax_music.py",
-            "web_search.py", "fetch_url.py",
+            "cc.py", "daily_summary.py", "minimax_music.py",
+            "web_search.py", "fetch_url.py", "frpc.py", "watchdog.py", "gpu.py",
         ])
 
         self.plugin_manager.register(WeatherPlugin())
         self.plugin_manager.register(CMBExchangePlugin())
         self.plugin_manager.register(MarketPlugin())
         self.plugin_manager.register(PhonePlugin())
-        self.plugin_manager.register(CmdPlugin())
         self.plugin_manager.register(CcPlugin())
         self.plugin_manager.register(DailySummaryPlugin())
         self.plugin_manager.register(MiniMaxMusicPlugin())
         self.plugin_manager.register(WebSearchPlugin())
         self.plugin_manager.register(FetchUrlPlugin())
+        self.plugin_manager.register(FRPCPlugin())
+        self.plugin_manager.register(WatchdogPlugin())
+        self.plugin_manager.register(GPUPlugin())
 
     def _load_account(self):
         """加载账号，失败则退出"""
@@ -119,7 +124,7 @@ class PollerThread(threading.Thread):
         """统一发送消息、记录日志、通知 GUI"""
         result = send_message(self._account, to_user, msg_text, context_token)
         ret = result.get("ret")
-        if ret == 0 or ret is None or ret == 200:
+        if ret == 0 or ret is None or ret == -2:
             prefix = f"{log_prefix} " if log_prefix else ""
             self._emit_log(f"{prefix}已发送", 1)
             from v2.bridge import bridge
@@ -183,14 +188,12 @@ class PollerThread(threading.Thread):
 
         is_command = text.startswith("/")
 
-        plugin_map = {
-            "weather": "weather",
-            "market": "market",
-            "exchange": "cmb_exchange",
-            "music": "minimax_music",
-            "search": "web_search",
-            "url": "fetch_url",
-        }
+        # ── 动态插件映射：tool_name → plugin_name ──
+        plugin_map = {}
+        for p in self.plugin_manager._plugins:
+            if p.enabled:
+                tool_name = p.tool_name if p.tool_name else p.name
+                plugin_map[tool_name] = p.name
 
         # ── 快速通道：/ 命令直接走插件匹配 ──
         if is_command:
